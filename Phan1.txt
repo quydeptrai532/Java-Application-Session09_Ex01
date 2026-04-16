@@ -1,0 +1,18 @@
+Phần 1 - Phân tích logic: Tại sao hệ thống lại "mất trí nhớ"?
+Lỗi này xảy ra là do sự kết hợp giữa cơ chế lưu trữ của HttpServletRequest và bản chất của lệnh redirect. Cụ thể:
+
+Vòng đời của HttpServletRequest rất ngắn: Biến request chỉ tồn tại duy nhất trong một chu kỳ Request - Response. Ngay khi server trả về Response cho client, đối tượng request đó (cùng toàn bộ dữ liệu lưu trong request.setAttribute) sẽ bị hủy bỏ để giải phóng bộ nhớ.
+
+Bản chất của redirect: Lệnh return "redirect:/checkout"; thực chất là server gửi về cho trình duyệt một mã lỗi 302 (Found) kèm theo URL mới (/checkout). Sau đó, trình duyệt phải chủ động tạo ra một Request hoàn toàn mới (HTTP GET) gửi lên server để gọi API /checkout.
+
+Kết luận (Luồng chạy thực tế):
+
+Khách hàng gọi API 1 (/add-to-cart) -> Tạo ra Request A.
+
+Giỏ hàng được lưu vào Request A.
+
+Server báo redirect:/checkout -> Request A kết thúc và bị hủy (giỏ hàng bay màu).
+
+Trình duyệt gọi API 2 (/checkout) -> Tạo ra Request B hoàn toàn mới.
+
+Tại API 2, server cố gắng lấy dữ liệu từ Request B. Do Request B mới tinh chưa ai nhét gì vào, nên cart luôn là null.
