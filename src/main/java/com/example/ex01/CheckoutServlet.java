@@ -37,7 +37,6 @@ public class CheckoutServlet extends HttpServlet {
         request.setAttribute("message", message);
 
         // Chuyển tiếp (forward) sang trang giao diện
-        // Lưu ý: Bạn cần tạo file checkout-page.jsp trong thư mục src/main/webapp/
         request.getRequestDispatcher("/checkout-page.jsp").forward(request, response);
     }
 }
